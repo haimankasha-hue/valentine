@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be my Valentine?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0b0b12;
+      --bg2:#141428;
+      --card: rgba(255,255,255,0.08);
+      --stroke: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --pink:#ff4d8d;
+      --rose:#ff86b3;
+      --ok:#44d19d;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      color:var(--text);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 20% 15%, rgba(255,77,141,0.22), transparent 60%),
+        radial-gradient(900px 600px at 80% 70%, rgba(255,134,179,0.18), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* floating bokeh hearts */
+    .bokeh{
+      position:fixed; inset:0;
+      pointer-events:none;
+      filter: blur(0.2px);
+      opacity:.55;
+    }
+    .bokeh i{
+      position:absolute;
+      width:14px; height:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.8), rgba(255,255,255,0) 55%),
+                  radial-gradient(circle at 60% 70%, rgba(255,77,141,.8), rgba(255,77,141,0) 60%);
+      border-radius: 10px;
+      transform: rotate(45deg);
+      animation: floatUp linear infinite;
+    }
+    .bokeh i::before, .bokeh i::after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background: inherit;
+      border-radius: 50%;
+      top:-7px; left:0;
+      transform: rotate(-45deg);
+    }
+    .bokeh i::after{
+      left:-7px; top:0;
+    }
+    @keyframes floatUp{
+      from { transform: translateY(110svh) rotate(45deg); opacity:0; }
+      10% { opacity:.9; }
+      to { transform: translateY(-20svh) rotate(45deg); opacity:0; }
+    }
+
+    .card{
+      width:min(520px, calc(100% - 32px));
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border:1px solid var(--stroke);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 28px 24px 24px;
+      position:relative;
+      backdrop-filter: blur(12px);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+    }
+    .badge .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: radial-gradient(circle, var(--rose), var(--pink));
+      box-shadow: 0 0 18px rgba(255,77,141,.6);
+    }
+
+    h1{
+      margin: 16px 0 8px;
+      font-family:"Playfair Display", serif;
+      font-weight: 600;
+      letter-spacing: .2px;
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.06;
+    }
+    p{
+      margin:0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .name{
+      color: rgba(255,255,255,.95);
+      background: linear-gradient(90deg, rgba(255,77,141,.25), rgba(255,134,179,.18));
+      border:1px solid rgba(255,77,141,.25);
+      padding: 2px 10px;
+      border-radius: 999px;
+      display:inline-block;
+      transform: translateY(-1px);
+    }
+
+    .arena{
+      position:relative;
+      height: 140px;
+      margin-top: 18px;
+      border-radius: 18px;
+      border:1px dashed rgba(255,255,255,.16);
+      background: rgba(0,0,0,.16);
+      overflow:hidden;
+    }
+
+    .btn{
+      position:absolute;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+      color: rgba(255,255,255,.92);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.14); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    .btn-yes{
+      left: 18px;
+      top: 46px;
+      background: linear-gradient(180deg, rgba(68,209,157,.28), rgba(68,209,157,.14));
+      border-color: rgba(68,209,157,.35);
+    }
+    .btn-yes .heart{
+      width:10px; height:10px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%),
+                  radial-gradient(circle at 60% 70%, rgba(68,209,157,.95), rgba(68,209,157,0) 60%);
+      border-radius: 10px;
+      transform: rotate(45deg);
+      position:relative;
+    }
+    .btn-yes .heart::before, .btn-yes .heart::after{
+      content:"";
+      position:absolute;
+      width:10px; height:10px;
+      background: inherit;
+      border-radius: 50%;
+      top:-5px; left:0;
+      transform: rotate(-45deg);
+    }
+    .btn-yes .heart::after{ left:-5px; top:0; }
+
+    .btn-no{
+      left: 58%;
+      top: 46px;
+      background: linear-gradient(180deg, rgba(255,77,141,.18), rgba(255,77,141,.10));
+      border-color: rgba(255,77,141,.28);
+    }
+
+    .footer{
+      margin-top: 14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      color: rgba(255,255,255,.55);
+      font-size: 12px;
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      padding: 8px 10px;
+      border-radius: 999px;
+    }
+
+    .modal{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(8px);
+      padding: 18px;
+    }
+    .modal.on{ display:grid; }
+    .modal .panel{
+      width:min(520px, calc(100% - 24px));
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.07));
+      border:1px solid rgba(255,255,255,.16);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      text-align:center;
+    }
+    .panel h2{
+      font-family:"Playfair Display", serif;
+      margin: 6px 0 8px;
+      font-size: 30px;
+      line-height: 1.05;
+    }
+    .panel p{ margin:0 0 14px; }
+    .close{
+      margin-top: 10px;
+      position:static;
+      padding: 12px 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bokeh" aria-hidden="true" id="bokeh"></div>
+
+  <main class="card">
+    <div class="badge"><span class="dot"></span> a tiny question with big vibes</div>
+
+    <h1>Julia, will you be my <span class="name">Valentine</span>?</h1>
+    <p>Choose wisely. 💘 (You can say yes… or try saying no.)</p>
+
+    <section class="arena" id="arena" aria-label="choice area">
+      <button class="btn btn-yes" id="yesBtn">
+        <span class="heart"></span> Yes
+      </button>
+      <button class="btn btn-no" id="noBtn">No</button>
+    </section>
+
+    <div class="footer">
+      <span class="pill" id="modeLabel">Mode: playful</span>
+      <span class="pill" id="triesLabel">No-attempts: 0</span>
+    </div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div style="font-size:34px; line-height:1;">💖</div>
+      <h2 id="modalTitle">Yay!</h2>
+      <p id="modalText">See you on Valentine’s Day ✨</p>
+      <button class="btn close" id="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SETTINGS
+     * prankMode = true  -> "No" is basically impossible to click (moves away).
+     * prankMode = false -> "No" moves away at first, but becomes clickable after maxDodges.
+     */
+    const prankMode = true;     // <-- change to false for the nicer version
+    const maxDodges = 6;        // only used when prankMode = false
+
+    // Personalize text
+    const personName = "Julia"; // <-- change name here if you want
+    document.querySelector("h1").innerHTML =
+      `${personName}, will you be my <span class="name">Valentine</span>?`;
+
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const modal = document.getElementById("modal");
+    const closeBtn = document.getElementById("closeBtn");
+    const modeLabel = document.getElementById("modeLabel");
+    const triesLabel = document.getElementById("triesLabel");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+
+    modeLabel.textContent = `Mode: ${prankMode ? "prank" : "playful (still fair)"}`;
+
+    let dodges = 0;
+
+    function openModal(title, text){
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      modal.classList.add("on");
+    }
+    function closeModal(){
+      modal.classList.remove("on");
+    }
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function moveNoButtonAway(pointerX, pointerY){
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      const btnW = b.width;
+      const btnH = b.height;
+
+      // current center of button (relative to arena)
+      const currentX = (b.left - a.left) + btnW / 2;
+      const currentY = (b.top - a.top) + btnH / 2;
+
+      // pointer pos relative to arena
+      const px = pointerX - a.left;
+      const py = pointerY - a.top;
+
+      // direction away from pointer
+      let dx = currentX - px;
+      let dy = currentY - py;
+
+      // if pointer is exactly on center, randomize
+      if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001){
+        dx = (Math.random() - 0.5);
+        dy = (Math.random() - 0.5);
+      }
+
+      // normalize direction
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+
+      // jump distance, with a little randomness
+      const jump = 120 + Math.random() * 80;
+
+      // new center
+      let nx = currentX + dx * jump;
+      let ny = currentY + dy * jump;
+
+      // keep inside arena bounds (with padding)
+      const pad = 14;
+      nx = clamp(nx, pad + btnW/2, a.width - pad - btnW/2);
+      ny = clamp(ny, pad + btnH/2, a.height - pad - btnH/2);
+
+      // set new position (top-left)
+      noBtn.style.left = `${nx - btnW/2}px`;
+      noBtn.style.top  = `${ny - btnH/2}px`;
+    }
+
+    function onNoApproach(e){
+      // if already "unlocked" (fair mode), stop dodging
+      if (!prankMode && dodges >= maxDodges) return;
+
+      dodges++;
+      triesLabel.textContent = `No-attempts: ${dodges}`;
+
+      const point = (e.touches && e.touches[0]) ? e.touches[0] : e;
+      moveNoButtonAway(point.clientX, point.clientY);
+
+      // In fair mode, unlock after some dodges
+      if (!prankMode && dodges >= maxDodges){
+        noBtn.style.transition = "transform .12s ease, background .12s ease, box-shadow .12s ease, left .18s ease, top .18s ease";
+        noBtn.textContent = "No (okay 😄)";
+      }
+    }
+
+    // Make it dodge on hover/move and on touchstart
+    noBtn.addEventListener("mouseenter", onNoApproach);
+    noBtn.addEventListener("mousemove", onNoApproach);
+    noBtn.addEventListener("touchstart", onNoApproach, { passive: true });
+
+    // Clicking yes
+    yesBtn.addEventListener("click", () => {
+      openModal("Yay! 💖", "Best answer. See you on Valentine’s Day ✨");
+    });
+
+    // Clicking no
+    noBtn.addEventListener("click", () => {
+      if (prankMode){
+        // In prank mode, ideally this never happens — but just in case:
+        openModal("Wait… you caught it! 🫢", "Okay, that was impressive.");
+      } else {
+        openModal("All good 💛", "Thanks for being honest. No pressure, ever.");
+      }
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    // Randomly place No button initially a bit nicer
+    (function init(){
+      const a = arena.getBoundingClientRect();
+      // ensure layout
+      requestAnimationFrame(() => {
+        const b = noBtn.getBoundingClientRect();
+        noBtn.style.left = `${Math.max(18, a.width * 0.62)}px`;
+        noBtn.style.top  = `${(a.height - b.height)/2}px`;
+      });
+    })();
+
+    // Create floating bokeh hearts
+    (function bokeh(){
+      const holder = document.getElementById("bokeh");
+      const count = 16;
+      for (let i=0; i<count; i++){
+        const el = document.createElement("i");
+        const left = Math.random() * 100;
+        const delay = Math.random() * 10;
+        const dur = 10 + Math.random() * 12;
+        const size = 10 + Math.random() * 14;
+        el.style.left = `${left}vw`;
+        el.style.animationDelay = `${delay}s`;
+        el.style.animationDuration = `${dur}s`;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        holder.appendChild(el);
+      }
+    })();
+  </script>
+</body>
+</html>
